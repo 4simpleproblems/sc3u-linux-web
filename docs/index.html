@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SimCity 3000 Web Loader</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="libv86.js"></script>
+</head>
+<body class="jsdos-theme">
+    <div id="loader-container">
+        <div id="game-info">
+            <h1 id="game-name">Loading Game Config...</h1>
+            <p id="game-desc">Native SimCity 3000 Linux Port</p>
+        </div>
+
+        <div id="status-panel">
+            <div id="loading-bar-container">
+                <div id="loading-bar"></div>
+            </div>
+            <p id="status-text">Fetching configuration...</p>
+        </div>
+
+        <div id="protocol-warning" style="display:none; color: #ff5252; background: #3d1010; padding: 10px; border-radius: 4px; margin-bottom: 20px; font-size: 13px;">
+            <strong>Security Error:</strong> You are running this via the <code>file://</code> protocol. Browsers block WebAssembly and ISO loading for security. 
+            <br>Please upload to <strong>GitHub Pages</strong> or use a local web server to play.
+        </div>
+
+        <div id="action-panel" style="display:none">
+            <button id="start-game-btn" class="big-btn">START GAME</button>
+        </div>
+
+        <div id="screen-panel" style="display:none">
+            <div id="screen_container">
+                <canvas id="screen_canvas"></canvas>
+            </div>
+            <div id="controls-hint">
+                <button id="fullscreen-btn">Toggle Fullscreen</button>
+                <button id="reset-btn">Reset Emulator</button>
+            </div>
+        </div>
+
+        <div id="manual-upload" style="display:none">
+             <hr>
+             <p>No bundle found. Select files manually:</p>
+             <input type="file" id="manual-boot" accept=".iso">
+             <input type="file" id="manual-game" accept=".iso">
+             <button id="manual-start">Start Manually</button>
+        </div>
+    </div>
+
+    <script>
+        // Register Service Worker for static performance
+        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+            navigator.serviceWorker.register('sw.js').catch(err => console.error("SW error:", err));
+        }
+
+        const statusText = document.getElementById('status-text');
+        const loadingBar = document.getElementById('loading-bar');
+        const actionPanel = document.getElementById('action-panel');
+        const screenPanel = document.getElementById('screen-panel');
+        const startBtn = document.getElementById('start-game-btn');
+        const gameName = document.getElementById('game-name');
+        
+        // Protocol Warning
+        if (window.location.protocol === 'file:') {
+            document.getElementById('protocol-warning').style.display = 'block';
+            statusText.innerText = "Browser security blocks file:// usage.";
+        }
+
+        let emulator;
+        let config = null;
+
+        // 1. Fetch config (only if not on file://)
+        if (window.location.protocol !== 'file:') {
+            fetch('bundle/config.json')
+            .then(res => res.json())
+            .then(data => {
+                config = data;
+                gameName.innerText = config.name || "SimCity 3000 Unlimited";
+                statusText.innerText = "Game Bundle Ready";
+                loadingBar.style.width = "100%";
+                actionPanel.style.display = 'block';
+            })
+            .catch(err => {
+                console.warn("No bundle/config.json found. Showing manual upload.");
+                document.getElementById('manual-upload').style.display = 'block';
+                gameName.innerText = "Custom Game Loader";
+                statusText.innerText = "Please select ISO files.";
+            });
+        } else {
+            document.getElementById('manual-upload').style.display = 'block';
+            gameName.innerText = "Custom Game Loader";
+        }
+
+        async function startEmulator(bootBuffer, gameBuffer) {
+            statusText.innerText = "Initializing v86 Engine...";
+            actionPanel.style.display = 'none';
+            screenPanel.style.display = 'block';
+
+            const settings = {
+                wasm_path: "v86.wasm",
+                bios: { url: "bios/seabios.bin" },
+                vga_bios: { url: "bios/vgabios.bin" },
+                cdrom: { buffer: bootBuffer },
+                autostart: true,
+                boot_order: 0x312,
+                memory_size: (config?.memory || 256) * 1024 * 1024,
+                vga_memory_size: 8 * 1024 * 1024,
+                screen_container: document.getElementById("screen_container"),
+            };
+
+            if (gameBuffer) settings.hda = { buffer: gameBuffer };
+
+            try {
+                const V86Constructor = window.V86 || window.V86Starter;
+                emulator = new V86Constructor(settings);
+                statusText.innerText = "Emulator Running";
+            } catch (e) {
+                statusText.innerText = "Fatal Error: " + e.message;
+            }
+        }
+
+        startBtn.onclick = async () => {
+            statusText.innerText = "Downloading Boot ISO...";
+            loadingBar.style.width = "20%";
+            
+            try {
+                const bootRes = await fetch(config.boot);
+                const bootBuffer = await bootRes.arrayBuffer();
+                loadingBar.style.width = "60%";
+                
+                statusText.innerText = "Downloading Game ISO...";
+                const gameRes = await fetch(config.game);
+                const gameBuffer = await gameRes.arrayBuffer();
+                loadingBar.style.width = "100%";
+
+                startEmulator(bootBuffer, gameBuffer);
+            } catch (e) {
+                statusText.innerText = "Failed to load bundle: " + e.message;
+            }
+        };
+
+        // Manual upload logic (optional)
+        document.getElementById('manual-start').onclick = async () => {
+            const bootFile = document.getElementById('manual-boot').files[0];
+            const gameFile = document.getElementById('manual-game').files[0];
+            if (!bootFile) return alert("Need at least a boot ISO");
+            
+            const bootBuffer = await bootFile.arrayBuffer();
+            const gameBuffer = gameFile ? await gameFile.arrayBuffer() : null;
+            startEmulator(bootBuffer, gameBuffer);
+        };
+
+        document.getElementById('fullscreen-btn').onclick = () => {
+             document.getElementById("screen_container").requestFullscreen();
+        };
+
+        document.getElementById('reset-btn').onclick = () => {
+             if (emulator) emulator.restart();
+        };
+    </script>
+    <!-- Made with ❤️ from 4SP -->
+</body>
+</html>

@@ -15,13 +15,26 @@ For SimCity 3000 the biggest problems were:
 - The patch 2.0 is not able to run because of changes to the POSIX standards
 - The sound uses OSS and it is not able to use padsp, aoss or esdcompat neither at openSUSE 42.3 or Debian SID
 
-## Workarounds
+## Web Runner (New!)
 
-There are a lot of different workarounds on the Internet, including [one](https://www.juliogonzalez.es/como-ejecutar-simcity-3000-en-debian-i386-o-amd64/58) I wrote in Spanish years ago, but in the end all of them require the user to run a lot of different commands with a lot of arguments.
+You can now run SimCity 3000 Unlimited (Linux Version) directly in your browser using the included Web Runner, powered by [v86](https://github.com/copy/v86).
 
-So this repository tries to easy the procedure so we can run just install the game, apply the patch, configure sound and start playing.
+### How to use:
+1. Go to the GitHub Pages deployment of this repository (e.g., `https://your-username.github.io/sc3u-linux/`).
+2. You will need a **Bootable Linux ISO**. We recommend [Damn Small Linux 4.4](http://distro.ibiblio.org/damnsmall/current/dsl-4.4.10.iso) (~50MB) as it uses an older kernel compatible with the game out-of-the-box.
+3. You will need your **SimCity 3000 Unlimited Linux ISO** (or disk image).
+4. Load both files in the web interface and click "Start Emulator".
+5. Follow the on-screen instructions to mount the game CD and install/play.
 
-## Instructions
+### Local Setup
+To run the web version locally:
+1. Run `./setup-web.sh` to download the necessary emulator files (v86, BIOS).
+2. Serve the `docs/` directory using a local web server (e.g., `python3 -m http.server -d docs`).
+3. Open `http://localhost:8000` in your browser.
+
+---
+
+## Native Installation Instructions (Legacy)
 
 
 ### Get the game

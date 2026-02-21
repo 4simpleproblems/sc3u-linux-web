@@ -1,0 +1,6 @@
+{
+    "name": "SimCity 3000 Unlimited",
+    "boot": "bundle/boot.iso",
+    "game": "bundle/game.iso",
+    "memory": 256
+}

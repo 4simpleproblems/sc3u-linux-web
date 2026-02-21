@@ -1,0 +1,118 @@
+body.jsdos-theme {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+}
+
+#loader-container {
+    background-color: #2c2c2c;
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    width: 600px;
+    max-width: 90%;
+}
+
+#game-info h1 {
+    font-size: 24px;
+    color: #00bcd4;
+    margin: 0 0 10px 0;
+}
+
+#game-desc {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 30px;
+}
+
+#loading-bar-container {
+    background-color: #444;
+    height: 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+#loading-bar {
+    background-color: #00bcd4;
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+#status-text {
+    font-size: 14px;
+    color: #aaa;
+}
+
+.big-btn {
+    background-color: #00bcd4;
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 20px;
+    letter-spacing: 1px;
+}
+
+.big-btn:hover {
+    background-color: #0097a7;
+}
+
+#screen_container {
+    background: black;
+    margin-top: 20px;
+    border: 2px solid #444;
+    aspect-ratio: 4/3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+canvas {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+#controls-hint {
+    margin-top: 15px;
+}
+
+#controls-hint button {
+    background: transparent;
+    border: 1px solid #555;
+    color: #888;
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 0 5px;
+    font-size: 12px;
+}
+
+#controls-hint button:hover {
+    color: #fff;
+    border-color: #00bcd4;
+}
+
+#manual-upload {
+    font-size: 12px;
+    color: #666;
+    margin-top: 20px;
+}
+
+input[type="file"] {
+    background: #444;
+    padding: 5px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+}
